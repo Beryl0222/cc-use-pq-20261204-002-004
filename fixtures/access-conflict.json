@@ -1,0 +1,50 @@
+{
+  "episode": "gate-02",
+  "locale": "en",
+  "layout": {
+    "maxConcurrent": 1,
+    "maxLines": 2,
+    "maxColumns": 40,
+    "maxCps": 20,
+    "minDuration": 500,
+    "maxDuration": 7000,
+    "maxShift": 200,
+    "speakerPrefix": true,
+    "lanes": [
+      { "id": "bottom", "anchor": "bottom", "lines": 2, "columns": 40 }
+    ]
+  },
+  "items": [
+    {
+      "id": "c-d1",
+      "category": "dialogue",
+      "scene": "gate",
+      "speaker": "lin",
+      "label": "Lin",
+      "start": 1000,
+      "end": 2600,
+      "text": "Open the gate.",
+      "critical": true
+    },
+    {
+      "id": "c-k1",
+      "category": "narrative",
+      "scene": "gate",
+      "start": 1500,
+      "end": 2200,
+      "text": "(Heavy knocking)",
+      "critical": true
+    },
+    {
+      "id": "c-d2",
+      "category": "dialogue",
+      "scene": "gate",
+      "speaker": "mei",
+      "label": "Mei",
+      "start": 1800,
+      "end": 3000,
+      "text": "Wait for me!",
+      "critical": true
+    }
+  ]
+}

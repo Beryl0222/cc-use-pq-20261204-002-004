@@ -9,6 +9,7 @@ import { current, readRequest } from './review/state.js';
 import { timeline } from './review/timeline.js';
 import { readFilters, worklist } from './review/worklist.js';
 import { Journal } from './storage/journal.js';
+import { runAccessExport, runAccessInspect, runAccessVerify } from './accessibility/commands.js';
 
 const help = [
   '用法',
@@ -21,6 +22,9 @@ const help = [
   '  node dist/cli.js suggest ROOT EPISODE LOCALE CUE',
   '  node dist/cli.js export ROOT EPISODE LOCALE DELIVERY OUTPUT',
   '  node dist/cli.js verify OUTPUT [MANIFEST_SHA256]',
+  '  node dist/cli.js access-inspect INPUT.json',
+  '  node dist/cli.js access-export INPUT.json OUTPUT_DIR [DECISIONS.json]',
+  '  node dist/cli.js access-verify OUTPUT [MANIFEST_SHA256]',
 ].join('\n');
 
 function jsonInput(path: string): unknown {
@@ -48,6 +52,36 @@ const arity = {
   export: [5],
 } as const;
 
+const ACCESS_INSPECT_VERBS = new Set(['access-inspect', 'access-plan', 'accessibility-inspect', 'sdh-inspect']);
+const ACCESS_EXPORT_VERBS = new Set(['access-export', 'access-deliver', 'accessibility-export', 'sdh-export']);
+const ACCESS_VERIFY_VERBS = new Set(['access-verify', 'accessibility-verify', 'sdh-verify']);
+
+/** 把 access-* 别名与 `access <action>` 分组写法统一成 [action, ...args]。 */
+function normalizeAccessVerb(verb: string | undefined, args: readonly string[]): [string, ...string[]] | null {
+  if (verb && ACCESS_INSPECT_VERBS.has(verb)) {
+    return ['inspect', ...args];
+  }
+  if (verb && ACCESS_EXPORT_VERBS.has(verb)) {
+    return ['export', ...args];
+  }
+  if (verb && ACCESS_VERIFY_VERBS.has(verb)) {
+    return ['verify', ...args];
+  }
+  if (verb === 'access' || verb === 'accessibility' || verb === 'sdh') {
+    const [action, ...rest] = args;
+    if (action === 'inspect' || action === 'plan') {
+      return ['inspect', ...rest];
+    }
+    if (action === 'export' || action === 'deliver') {
+      return ['export', ...rest];
+    }
+    if (action === 'verify') {
+      return ['verify', ...rest];
+    }
+  }
+  return null;
+}
+
 function execute(argv: string[]): unknown {
   const [verb, ...args] = argv;
   if (verb === 'inspect') {
@@ -59,6 +93,29 @@ function execute(argv: string[]): unknown {
   }
   if (verb === 'verify' && (args.length === 1 || args.length === 2)) {
     return verifyBundle(args[0]!, args[1]);
+  }
+  const accessVerb = normalizeAccessVerb(verb, args);
+  if (accessVerb) {
+    const [action, ...rest] = accessVerb;
+    if (action === 'inspect') {
+      if (rest.length !== 1) {
+        throw new DeskError('usage', help);
+      }
+      const inspected = runAccessInspect(rest[0]!);
+      return { draftFingerprint: inspected.draftFingerprint, ...inspected.plan };
+    }
+    if (action === 'export') {
+      if (rest.length < 2 || rest.length > 3) {
+        throw new DeskError('usage', help);
+      }
+      return runAccessExport(rest[0]!, rest[1]!, rest[2]);
+    }
+    if (action === 'verify') {
+      if (rest.length !== 1 && rest.length !== 2) {
+        throw new DeskError('usage', help);
+      }
+      return runAccessVerify(rest[0]!, rest[1]);
+    }
   }
   if (!verb || !Object.hasOwn(arity, verb)) {
     throw new DeskError('usage', help);
@@ -117,7 +174,11 @@ try {
   }
 } catch (error) {
   const response = error instanceof DeskError
-    ? { error: error.code, message: error.message }
+    ? {
+        error: error.code,
+        message: error.message,
+        ...(error.details === undefined ? {} : { details: error.details }),
+      }
     : { error: 'io', message: error instanceof Error ? error.message : String(error) };
   process.stderr.write(JSON.stringify(response) + '\n');
   process.exitCode = response.error === 'usage' ? 2 : 1;

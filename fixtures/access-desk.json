@@ -1,0 +1,109 @@
+{
+  "episode": "river-04",
+  "locale": "en",
+  "layout": {
+    "maxConcurrent": 2,
+    "maxLines": 2,
+    "maxColumns": 34,
+    "maxCps": 20,
+    "minDuration": 600,
+    "maxDuration": 8000,
+    "maxShift": 900,
+    "speakerPrefix": true,
+    "lanes": [
+      { "id": "bottom", "anchor": "bottom", "lines": 2, "columns": 34 },
+      { "id": "top", "anchor": "top", "lines": 2, "columns": 34 }
+    ]
+  },
+  "items": [
+    {
+      "id": "d-lin-bell",
+      "category": "dialogue",
+      "scene": "dock",
+      "speaker": "lin",
+      "label": "Lin",
+      "start": 1000,
+      "end": 2600,
+      "text": "Take the silver bell.",
+      "critical": true
+    },
+    {
+      "id": "k-knock",
+      "category": "narrative",
+      "scene": "dock",
+      "start": 1200,
+      "end": 1900,
+      "text": "(Knocking at the door)",
+      "critical": true
+    },
+    {
+      "id": "b-river",
+      "category": "background",
+      "scene": "dock",
+      "start": 2700,
+      "end": 3400,
+      "text": "(Distant river)",
+      "critical": false
+    },
+    {
+      "id": "d-mei-signal",
+      "category": "dialogue",
+      "scene": "inn",
+      "speaker": "mei",
+      "label": "Mei",
+      "start": 5000,
+      "end": 6400,
+      "text": "The bell is the inn's signal.",
+      "critical": true
+    },
+    {
+      "id": "d-lin-reply",
+      "category": "dialogue",
+      "scene": "inn",
+      "speaker": "lin",
+      "label": "Lin",
+      "start": 6100,
+      "end": 7200,
+      "text": "Wait — don't wake them.",
+      "critical": true
+    },
+    {
+      "id": "d-mei-quiet",
+      "category": "dialogue",
+      "scene": "inn",
+      "speaker": "mei",
+      "label": "Mei",
+      "start": 9000,
+      "end": 10200,
+      "text": "Keep quiet.",
+      "critical": true
+    },
+    {
+      "id": "k-bell",
+      "category": "narrative",
+      "scene": "inn",
+      "start": 9300,
+      "end": 10000,
+      "text": "(Bell rings)",
+      "critical": true
+    },
+    {
+      "id": "b-music",
+      "category": "background",
+      "scene": "inn",
+      "start": 8800,
+      "end": 9500,
+      "text": "(Soft music)",
+      "critical": false
+    },
+    {
+      "id": "b-crowd",
+      "category": "background",
+      "scene": "inn",
+      "start": 9000,
+      "end": 11200,
+      "text": "(Crowd murmur)",
+      "critical": false
+    }
+  ]
+}

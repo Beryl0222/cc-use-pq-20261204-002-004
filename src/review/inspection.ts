@@ -8,12 +8,15 @@ import { Dictionary } from '../language/dictionary.js';
 import { finding, rankFindings, type Finding } from '../language/findings.js';
 import { readProfile, type Profile } from '../language/profile.js';
 import { Readability } from '../language/readability.js';
+import { readAccessibility, type AccessibilityDraft } from '../accessibility/model.js';
+import { planAccessibility, type AccessPlan } from '../accessibility/planner.js';
 
 export interface Input {
   script: Script;
   track: Track;
   profile: Profile;
   anchors: Anchor[];
+  accessibility: AccessibilityDraft | null;
 }
 
 export interface AlignmentRow {
@@ -27,6 +30,7 @@ export interface AlignmentRow {
 export interface Inspection {
   alignment: AlignmentRow[];
   findings: Finding[];
+  accessibility: AccessPlan | null;
   stats: {
     utterances: number;
     cues: number;
@@ -47,7 +51,7 @@ export interface Revision {
 
 export function parseInput(value: unknown): Input {
   const row = fields(value, '审核材料');
-  exactKeys(row, ['script', 'track', 'profile', 'anchors'], '审核材料');
+  exactKeys(row, ['script', 'track', 'profile', 'anchors', 'accessibility'], '审核材料');
   const script = readScript(row.script);
   const track = readTrack(row.track);
   const profile = readProfile(row.profile);
@@ -55,8 +59,11 @@ export function parseInput(value: unknown): Input {
   if (profile.locale !== track.locale) {
     throw new DeskError('locale_mismatch', '发行配置语种与字幕轨不相符');
   }
+  const accessibility = row.accessibility === undefined
+    ? null
+    : readAccessibility(row.accessibility, track.locale);
   anchors.sort((a, b) => a.utterance.localeCompare(b.utterance, 'en') || a.cue.localeCompare(b.cue, 'en'));
-  return { script, track, profile, anchors };
+  return { script, track, profile, anchors, accessibility };
 }
 
 function alignmentFinding(row: AlignmentRow, minimum: number): Finding | undefined {
@@ -135,6 +142,7 @@ export function inspect(input: Input): Inspection {
   return {
     alignment,
     findings: rankFindings(findings, new Map(track.cues.map((cue, index) => [cue.id, index]))),
+    accessibility: input.accessibility ? planAccessibility(input.accessibility) : null,
     stats: {
       utterances: script.utterances.length,
       cues: track.cues.length,
